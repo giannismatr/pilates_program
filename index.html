@@ -696,7 +696,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 addEventListener('scroll',()=>{if(cur)hide()},{passive:true});
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2200)};
 let dl=null;
-window.claude?.use?.('downloads').then(d=>{dl=d;if(d&&window.jspdf)$('pdf').hidden=false}).catch(()=>{});
+if(window.claude?.use)window.claude.use('downloads').then(d=>{dl=d;if(d&&window.jspdf)$('pdf').hidden=false}).catch(()=>{});
+else if(window.jspdf)$('pdf').hidden=false;
 const asc=t=>t.replace(/[–—]/g,'-').replace(/×/g,'x').replace(/′/g,' min').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,'oe').replace(/[^\x00-\xff]/g,'');
 const PC={fl:[220,205,215],fr:[170,150,165],post:[120,95,115],st:[255,90,60],ca:[200,180,230],pr:[200,180,230],f:[255,173,143],n:[59,29,63],hd:[59,29,63],eye:[255,90,60],gh:[228,212,222],ghh:[228,212,222]};
 function pdfFig(doc,tp,bx,by,bw,bh){
@@ -747,6 +748,7 @@ $('pdf').addEventListener('click',async()=>{
   need(30);doc.setFontSize(8.5);doc.setTextColor(130,115,126);
   doc.splitTextToSize(asc(u.fine),CW).forEach(l=>{doc.text(l,M,y);y+=11});
   const name=`pilates-${S.dur}min-${(S.mus.length?S.mus.join('-'):(S.lang==='fr'?'complet':'full-body'))}.pdf`;
+  if(!dl){doc.save(name);return}
   try{await dl.save({filename:name,data:doc.output('blob')});toast(u.saved)}
   catch(e){toast(e?.code==='declined'?u.cancel:u.fail)}
 });
